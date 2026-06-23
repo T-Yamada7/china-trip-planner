@@ -8,6 +8,8 @@ import BudgetView from './components/BudgetView.jsx'
 import TravelTips from './components/TravelTips.jsx'
 import { aggregateSelections, optimizeRoute } from './lib/optimizer.js'
 import { useLocalStorage } from './lib/useLocalStorage.js'
+import { useSharedRoom } from './lib/useSharedRoom.js'
+import RoomBar from './components/RoomBar.jsx'
 
 const DEFAULT_MEMBERS = [
   { id: 'host', name: 'ホスト（自分）', isHost: true, cities: ['shanghai'] },
@@ -20,8 +22,8 @@ const DEFAULT_MEMBERS = [
 export default function App() {
   const [step, setStep] = useState(1)
   const [maxReached, setMaxReached] = useState(1)
-  const [members, setMembers] = useLocalStorage('china-trip:members', DEFAULT_MEMBERS)
-  const [proposals, setProposals] = useLocalStorage('china-trip:proposals', [])
+  const room = useSharedRoom(DEFAULT_MEMBERS)
+  const { members, setMembers, proposals } = room
   const [activeVoter, setActiveVoter] = useLocalStorage('china-trip:activeVoter', 'host')
   const [hostExtraDays, setHostExtraDays] = useState(3)
 
@@ -53,6 +55,8 @@ export default function App() {
         </div>
       </header>
 
+      <RoomBar roomId={room.roomId} status={room.status} inviteUrl={room.inviteUrl} />
+
       {/* 本体 */}
       <main className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
         {step === 1 && <CityGallery onNext={() => go(2)} />}
@@ -65,7 +69,9 @@ export default function App() {
             activeVoter={activeVoter}
             setActiveVoter={setActiveVoter}
             proposals={proposals}
-            setProposals={setProposals}
+            onAddProposal={room.addProposal}
+            onRemoveProposal={room.removeProposal}
+            onToggleVote={room.toggleVote}
             seedCities={result.shared.cities.map((c) => c.id)}
             onBack={() => go(2)}
             onNext={() => go(4)}

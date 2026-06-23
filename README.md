@@ -13,8 +13,10 @@
 - **メンバー設定 & 都市投票** — メンバーごとに行きたい都市を選択（上海は全員必須）。
   ホストは「7日以上OK」。**行きたい都市ランキング**を得票バーで可視化
 - **プラン提案・投票** — 誰でも自由にルート案を投稿し、いいと思う案に投票（得票順に並ぶ）。
-  「おすすめルートを案として追加」でアルゴリズム結果をたたき台にできる。
-  バックエンド不要で **localStorage に保存**（1台の画面をみんなで回して使う想定）
+  「おすすめルートを案として追加」でアルゴリズム結果をたたき台にできる
+- **端末横断の共有（ルーム）** — URL の `?room=xxxx` を共有すると、メンバー選択・提案・投票が
+  **全員のスマホでリアルタイム同期**（約4秒間隔でポーリング）。「招待リンクをコピー」ボタンつき。
+  バックエンド（Upstash Redis）未接続時は自動で **localStorage 単独モード**（この端末のみ）に退避
 - **ルート最適化**（決定論的アルゴリズム）— 上海起点・地理的な近さ・7日制約で
   「全員参加ルート」と「ホスト単独延長プラン」に自動振り分け。総合スコア付き
 - **予算可視化** — 移動/宿泊/食費/観光のカテゴリ別棒グラフ、節約/普通/快適の3モード、
@@ -23,7 +25,7 @@
 - **AI推薦コメント**（任意）— Claude Haiku でルートの推薦文を生成（キー未設定でも他機能は動作）
 
 > 写真は Wikimedia Commons（各 CC ライセンス）の画像を `Special:FilePath?width=` でリサイズ配信。
-> 投票・メンバー・提案はブラウザの localStorage に保存されます（端末をまたぐ共有はしません）。
+> ルーム共有を有効にすると投票・提案は Upstash Redis に保存され、未設定時は localStorage に保存されます。
 
 ## セットアップ
 
@@ -56,6 +58,20 @@ AI推薦コメントを使う場合のみ `ANTHROPIC_API_KEY` を設定してく
 cp .env.example .env   # ANTHROPIC_API_KEY を記入
 ```
 
+## 端末横断の共有（任意・ルーム同期）
+
+各自のスマホから投票・提案をリアルタイム共有したい場合のみ、KV（Upstash Redis）を接続します。
+未設定でも「この端末のみ」モードで動作します。
+
+1. Vercel のプロジェクト → **Storage** タブ → **Marketplace Database Providers** から **Upstash → Redis** を作成・接続
+2. 接続すると `KV_REST_API_URL` / `KV_REST_API_TOKEN` が自動でプロジェクトに注入されます
+   （Upstash 直契約の場合は `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` でも可）
+3. **Redeploy** すると `api/state.js` が有効化され、ヘッダーの状態が「同期中（端末横断）」になります
+4. 画面上の **「🔗 招待リンクをコピー」** で出る URL（`?room=xxxx` 付き）をグループに共有 → 全員で同じルームを編集
+
+> 仕組み: ルームごとに 1 つの JSON ドキュメントを KV に保存し、約 4 秒間隔でポーリング同期。
+> 投票はサーバー側でトグル適用するため通常の操作では競合しません（極端な同時書き込み時のみ稀に上書きの可能性）。
+
 ## デプロイ（Vercel 推奨）
 
 ```bash
@@ -70,14 +86,17 @@ vercel --prod
 ## 構成
 
 ```
-├── api/route-suggest.js     # LLM 推薦文（任意）
+├── api/
+│   ├── route-suggest.js     # LLM 推薦文（任意）
+│   └── state.js             # ルーム共有の保存（任意・Upstash Redis）
 └── src/
     ├── data/cities.js          # 8都市データ（写真URL + thumb ヘルパー）
     ├── data/routes.js          # 都市間移動グラフ
     ├── lib/optimizer.js        # ルート最適化（上海起点・2-opt・7日制約）
     ├── lib/budget.js           # 予算計算（3モード・カテゴリ別）
-    ├── lib/useLocalStorage.js  # 投票・メンバー・提案の永続化フック
-    └── components/             # CityCard / MemberSetup / ProposalBoard / RoutePlan / BudgetView / TravelTips ほか
+    ├── lib/useLocalStorage.js  # localStorage 同期フック
+    ├── lib/useSharedRoom.js    # ルーム共有フック（KV同期 ⇄ localStマ退避）
+    └── components/             # CityCard / MemberSetup / ProposalBoard / RoomBar / RoutePlan / BudgetView / TravelTips ほか
 ```
 
 ## メモ
