@@ -10,6 +10,9 @@
 
 - **都市カード**（8都市）— 各都市の**実写真**（Wikimedia Commons）+ 観光地・名物グルメ・
   移動しやすさ★・予算感¥・友達情報タグ。写真が読めない環境ではグラデーション表示に自動フォールバック
+- **中国地図ビジュアル** — 省境入りの中国地図に8都市をプロット。①都市ページでは位置関係を、
+  ④ルートページでは上海起点の行程を線で描画。**移動方法ごとに線の色を変える**
+  （🚄高鉄=緑 / ✈️飛行機=青 / 🚌バス=橙）。訪問順の番号つき、ホスト延長区間は破線
 - **メンバー設定 & 都市投票** — メンバーごとに行きたい都市を選択（上海は全員必須）。
   ホストは「7日以上OK」。**行きたい都市ランキング**を得票バーで可視化
 - **プラン提案・投票** — 誰でも自由にルート案を投稿し、いいと思う案に投票（得票順に並ぶ）。
@@ -90,13 +93,14 @@ vercel --prod
 │   ├── route-suggest.js     # LLM 推薦文（任意）
 │   └── state.js             # ルーム共有の保存（任意・Upstash Redis）
 └── src/
-    ├── data/cities.js          # 8都市データ（写真URL + thumb ヘルパー）
-    ├── data/routes.js          # 都市間移動グラフ
+    ├── data/cities.js          # 8都市データ（写真URL + 地理座標 coord + thumb ヘルパー）
+    ├── data/routes.js          # 都市間移動グラフ（移動方法ごとの色 MODE_INFO.color）
+    ├── data/chinaGeo.js        # 中国省パス + 緯度経度→SVG投影 project()
     ├── lib/optimizer.js        # ルート最適化（上海起点・2-opt・7日制約）
     ├── lib/budget.js           # 予算計算（3モード・カテゴリ別）
     ├── lib/useLocalStorage.js  # localStorage 同期フック
     ├── lib/useSharedRoom.js    # ルーム共有フック（KV同期 ⇄ localStマ退避）
-    └── components/             # CityCard / MemberSetup / ProposalBoard / RoomBar / RoutePlan / BudgetView / TravelTips ほか
+    └── components/             # ChinaMap / CityCard / MemberSetup / ProposalBoard / RoomBar / RoutePlan / BudgetView / TravelTips ほか
 ```
 
 ## メモ
@@ -108,3 +112,6 @@ vercel --prod
 ---
 
 *HANDOFF.md の要件をもとに作成。2026年6月時点の情報。*
+
+## Claude session
+claude --resume 13e49901-a8a0-47dc-bd78-d7b8a985c1d9

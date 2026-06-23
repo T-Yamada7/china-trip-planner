@@ -2,6 +2,7 @@
 // budget: 1=¥, 2=¥¥, 3=¥¥¥（体感の物価／滞在コスト感）
 // ease: 移動・観光のしやすさ ★1〜5
 // recommendedNights: [最小, 推奨] の泊数レンジ
+// coord: [緯度, 経度]（地図プロット用。chinaGeo.js の project() と routes.js の距離計算で共用）
 
 export const AREAS = {
   east: { label: '東部', color: '#2E7D9A', bg: '#E3F1F5' },
@@ -17,6 +18,7 @@ export const CITIES = [
     id: 'shanghai',
     name: '上海',
     area: 'east',
+    coord: [31.23, 121.47],
     catch: '復旦大学・ホンくんと合流',
     image: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/The_Bund_2.jpg',
     mustInclude: true,
@@ -40,6 +42,7 @@ export const CITIES = [
     id: 'nanjing',
     name: '南京',
     area: 'east',
+    coord: [32.06, 118.8],
     catch: '歴史と文化の古都',
     image: 'https://upload.wikimedia.org/wikipedia/commons/6/64/Sun_Yat-sen_Mausoleum_-_54400198691.jpg',
     ease: 4,
@@ -61,6 +64,7 @@ export const CITIES = [
     id: 'beijing',
     name: '北京',
     area: 'north',
+    coord: [39.9, 116.4],
     catch: '紫禁城・万里の長城・毛沢東',
     image: 'https://upload.wikimedia.org/wikipedia/commons/e/ef/The_Forbidden_City_-_View_from_Coal_Hill.jpg',
     ease: 4,
@@ -83,6 +87,7 @@ export const CITIES = [
     id: 'xian',
     name: '西安',
     area: 'central',
+    coord: [34.27, 108.95],
     catch: '兵馬俑・シルクロードの起点',
     image: 'https://upload.wikimedia.org/wikipedia/commons/8/88/51714-Terracota-Army.jpg',
     ease: 4,
@@ -105,6 +110,7 @@ export const CITIES = [
     id: 'chongqing',
     name: '重慶',
     area: 'west',
+    coord: [29.56, 106.55],
     catch: 'カオスな3D都市・火鍋の聖地',
     image: 'https://upload.wikimedia.org/wikipedia/commons/6/64/202308_Hongya_Cave_at_night_from_Qiansimen_Bridge.jpg',
     ease: 3,
@@ -125,6 +131,7 @@ export const CITIES = [
     id: 'chengdu',
     name: '成都',
     area: 'west',
+    coord: [30.57, 104.07],
     catch: 'パンダ・激辛四川料理',
     image: 'https://upload.wikimedia.org/wikipedia/commons/0/0f/Grosser_Panda.JPG',
     ease: 4,
@@ -146,6 +153,7 @@ export const CITIES = [
     id: 'guilin',
     name: '桂林',
     area: 'south',
+    coord: [25.27, 110.29],
     catch: 'カルスト地形の絶景',
     image: 'https://upload.wikimedia.org/wikipedia/commons/c/c3/87318-Li-River.jpg',
     ease: 2,
@@ -166,6 +174,7 @@ export const CITIES = [
     id: 'zhangjiajie',
     name: '張家界',
     area: 'southCentral',
+    coord: [29.12, 110.48],
     catch: 'アバターの山・絶景アクティビティ',
     image: 'https://upload.wikimedia.org/wikipedia/commons/7/77/1_tianzishan_wulingyuan_zhangjiajie_2012.jpg',
     ease: 2,

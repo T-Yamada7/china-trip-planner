@@ -4,10 +4,13 @@
 // hardship: 移動の大変さ重み（小さいほど楽）。高鉄 < 飛行機 < バス
 // 無向グラフとして扱う（A→B と B→A は同コスト）。
 
+import { CITIES } from './cities.js'
+
+// color: 地図のルート線・凡例で使う移動方法ごとの色（マーカーのエリア色とは別軸）。
 export const MODE_INFO = {
-  rail: { label: '高鉄', emoji: '🚄', hardship: 1 },
-  flight: { label: '飛行機', emoji: '✈️', hardship: 2 },
-  bus: { label: '長距離バス', emoji: '🚌', hardship: 3 },
+  rail: { label: '高鉄', emoji: '🚄', hardship: 1, color: '#2E8B57' },
+  flight: { label: '飛行機', emoji: '✈️', hardship: 2, color: '#2E6FB5' },
+  bus: { label: '長距離バス', emoji: '🚌', hardship: 3, color: '#C77D2E' },
 }
 
 // HANDOFF に明記された区間。
@@ -29,17 +32,9 @@ for (const e of EDGES) {
 }
 
 // 桂林・張家界、および未定義区間のためのフライト概算。
-// 都市の地理座標（おおよその緯度経度）から距離を出してコストを推定する。
-const COORDS = {
-  shanghai: [31.23, 121.47],
-  nanjing: [32.06, 118.8],
-  beijing: [39.9, 116.4],
-  xian: [34.27, 108.95],
-  chongqing: [29.56, 106.55],
-  chengdu: [30.57, 104.07],
-  guilin: [25.27, 110.29],
-  zhangjiajie: [29.12, 110.48],
-}
+// 都市の地理座標（緯度経度）から距離を出してコストを推定する。
+// 座標は cities.js の coord を正規ソースとして導出（二重管理を避ける）。
+const COORDS = Object.fromEntries(CITIES.map((c) => [c.id, c.coord]))
 
 function haversineKm(a, b) {
   const [la1, lo1] = COORDS[a]
