@@ -85,13 +85,6 @@ function applyOp(doc, op, payload = {}) {
 }
 
 export default async function handler(req, res) {
-  // 一時診断: 関連する環境変数の「キー名のみ」を返す（値は返さない＝安全）。
-  if (req.query?.debug === '1') {
-    const envKeys = Object.keys(process.env).filter((k) => /REDIS|KV|UPSTASH|STORAGE/i.test(k))
-    res.status(200).json({ configured: isConfigured(), sawUrl: Boolean(REST_URL), sawToken: Boolean(REST_TOKEN), envKeys })
-    return
-  }
-
   if (!isConfigured()) {
     res.status(200).json({ configured: false })
     return
