@@ -98,9 +98,15 @@ export default function RoutePlan({ result, onBack, onNext }) {
     } catch (e) {
       setAi({
         status: 'unavailable',
-        text: 'AI推薦文はデプロイ環境（Vercel + ANTHROPIC_API_KEY 設定時）でのみ生成されます。ローカルではアルゴリズムによる上記ルートをご利用ください。',
+        text: '推薦文を取得できませんでした。ローカル開発では /api 関数が動かないため、AI推薦は Vercel 上（ANTHROPIC_API_KEY 設定時）でお試しください。通信エラーの場合はもう一度お試しください。',
       })
     }
+  }
+
+  const AI_BADGE = {
+    ok: { label: 'AI生成', cls: 'text-china-deep bg-china-gold/30' },
+    fallback: { label: '定型文（AI未使用）', cls: 'text-amber-700 bg-amber-100' },
+    unavailable: { label: '取得できず', cls: 'text-gray-500 bg-gray-100' },
   }
 
   return (
@@ -179,16 +185,27 @@ export default function RoutePlan({ result, onBack, onNext }) {
           <button
             onClick={generateAi}
             disabled={ai.status === 'loading'}
+            aria-busy={ai.status === 'loading'}
             className="text-xs font-bold text-china-red border border-china-red/40 rounded-lg px-3 py-1.5 hover:bg-red-50 transition disabled:opacity-50"
           >
             {ai.status === 'loading' ? '生成中…' : 'コメントを生成'}
           </button>
         </div>
-        {ai.text && (
-          <p className={['text-sm mt-3 whitespace-pre-wrap leading-relaxed', ai.status === 'unavailable' ? 'text-gray-400' : 'text-gray-700'].join(' ')}>
-            {ai.text}
-          </p>
-        )}
+        <div aria-live="polite">
+          {ai.status === 'loading' && <p className="text-sm mt-3 text-gray-400">推薦文を生成しています…</p>}
+          {ai.text && (
+            <>
+              {AI_BADGE[ai.status] && (
+                <span className={['inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mt-3', AI_BADGE[ai.status].cls].join(' ')}>
+                  {AI_BADGE[ai.status].label}
+                </span>
+              )}
+              <p className={['text-sm mt-2 whitespace-pre-wrap leading-relaxed', ai.status === 'unavailable' ? 'text-gray-400' : 'text-gray-700'].join(' ')}>
+                {ai.text}
+              </p>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="flex justify-between pt-1">

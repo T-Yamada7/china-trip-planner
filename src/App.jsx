@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Stepper from './components/Stepper.jsx'
 import CityGallery from './components/CityGallery.jsx'
 import MemberSetup from './components/MemberSetup.jsx'
@@ -26,12 +26,24 @@ export default function App() {
   const { members, setMembers, proposals } = room
   const [activeVoter, setActiveVoter] = useLocalStorage('china-trip:activeVoter', 'host')
   const [hostExtraDays, setHostExtraDays] = useState(3)
+  const mainRef = useRef(null)
 
   const go = (n) => {
     setStep(n)
     setMaxReached((m) => Math.max(m, n))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  // ステップ遷移後、新しいステップの見出しへフォーカスを移す（支援技術向け）。
+  useEffect(() => {
+    const h = mainRef.current?.querySelector('h2')
+    if (h) {
+      h.setAttribute('tabindex', '-1')
+      h.focus({ preventScroll: true })
+    }
+  }, [step])
+
+  const STEP_LABELS = ['', '都市を知る', 'みんなで選ぶ', '提案・投票', 'ルート確認', '予算確認']
 
   const result = useMemo(() => {
     const { selectedIds, counts } = aggregateSelections(members)
@@ -57,8 +69,11 @@ export default function App() {
 
       <RoomBar roomId={room.roomId} status={room.status} inviteUrl={room.inviteUrl} />
 
+      {/* ステップ遷移の読み上げ通知 */}
+      <div className="sr-only" role="status" aria-live="polite">ステップ{step}: {STEP_LABELS[step]}</div>
+
       {/* 本体 */}
-      <main className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+      <main ref={mainRef} className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
         {step === 1 && <CityGallery onNext={() => go(2)} />}
         {step === 2 && (
           <MemberSetup members={members} setMembers={setMembers} onBack={() => go(1)} onNext={() => go(3)} />

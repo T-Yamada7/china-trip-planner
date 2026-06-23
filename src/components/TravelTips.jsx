@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // 友人からのアドバイス（HANDOFF より）。折りたたみ式のサイドパネル。
 const TIP_GROUPS = [
@@ -45,12 +45,33 @@ const TIP_GROUPS = [
 
 export default function TravelTips() {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef(null)
+  const panelRef = useRef(null)
+
+  // 開いたらパネルへフォーカス移動、Escape で閉じる、閉じたらトリガーへ復帰。
+  useEffect(() => {
+    if (!open) return
+    const prevFocused = document.activeElement
+    panelRef.current?.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      const back = triggerRef.current || prevFocused
+      back?.focus?.()
+    }
+  }, [open])
 
   return (
     <>
       {/* フローティングボタン */}
       <button
+        ref={triggerRef}
         onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         className="fixed bottom-5 right-5 z-30 bg-china-gradient text-white font-bold rounded-full shadow-lg px-5 py-3 hover:opacity-95 transition"
       >
         💡 旅のTips
@@ -59,11 +80,18 @@ export default function TravelTips() {
       {/* パネル */}
       {open && (
         <div className="fixed inset-0 z-40 flex justify-end">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <aside className="relative w-full max-w-sm bg-china-paper h-full overflow-y-auto p-5 space-y-4 fade-in">
+          <div className="absolute inset-0 bg-black/30" aria-hidden="true" onClick={() => setOpen(false)} />
+          <aside
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="友人からのアドバイス"
+            tabIndex={-1}
+            className="relative w-full max-w-sm bg-china-paper h-full overflow-y-auto p-5 space-y-4 fade-in outline-none"
+          >
             <div className="flex items-center justify-between sticky top-0 bg-china-paper pb-2">
               <h3 className="text-lg font-black text-china-ink">👥 友人からのアドバイス</h3>
-              <button onClick={() => setOpen(false)} className="text-gray-400 hover:text-china-red text-xl">✕</button>
+              <button onClick={() => setOpen(false)} aria-label="閉じる" className="text-gray-500 hover:text-china-red text-xl">✕</button>
             </div>
             {TIP_GROUPS.map((g) => (
               <div key={g.title} className="bg-white rounded-xl border border-gray-100 p-3">

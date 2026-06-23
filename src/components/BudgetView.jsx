@@ -2,20 +2,21 @@ import { useState } from 'react'
 import { MODES, CATEGORY_META, summarizeBudget } from '../lib/budget.js'
 
 function BarChart({ categories, total }) {
-  const max = Math.max(...Object.values(categories), 1)
+  const safeTotal = total || 1
   return (
     <div className="space-y-2.5">
       {Object.entries(categories).map(([key, value]) => {
         const meta = CATEGORY_META[key]
-        const pct = Math.round((value / total) * 100)
+        // バー幅とラベルの % をどちらも「総額に対する割合」に統一する。
+        const pct = Math.round((value / safeTotal) * 100)
         return (
           <div key={key}>
             <div className="flex justify-between text-xs mb-1">
               <span className="font-bold text-gray-600">{meta.emoji} {meta.label}</span>
-              <span className="text-gray-500">¥{value.toLocaleString()}<span className="text-gray-300 ml-1">{pct}%</span></span>
+              <span className="text-gray-500">¥{value.toLocaleString()}<span className="text-gray-400 ml-1">{pct}%</span></span>
             </div>
             <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full rounded-full transition-all" style={{ width: `${(value / max) * 100}%`, background: meta.color }} />
+              <div className="h-full rounded-full transition-all" style={{ width: `${(value / safeTotal) * 100}%`, background: meta.color }} />
             </div>
           </div>
         )
@@ -48,11 +49,12 @@ export default function BudgetView({ shared, friendCount, onBack }) {
       </header>
 
       {/* モード切替 */}
-      <div className="flex justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="予算モード">
         {Object.values(MODES).map((m) => (
           <button
             key={m.id}
             onClick={() => setMode(m.id)}
+            aria-pressed={mode === m.id}
             className={[
               'text-sm font-bold px-4 py-2 rounded-xl border transition',
               mode === m.id ? 'bg-china-red text-white border-china-red' : 'bg-white text-gray-600 border-gray-200 hover:border-china-red/50',
@@ -65,14 +67,18 @@ export default function BudgetView({ shared, friendCount, onBack }) {
 
       {/* スコープ切替 */}
       <div className="flex justify-center">
-        <div className="inline-flex bg-gray-100 rounded-xl p-1 text-sm">
+        <div className="inline-flex bg-gray-100 rounded-xl p-1 text-sm" role="radiogroup" aria-label="表示単位">
           <button
+            role="radio"
+            aria-checked={scope === 'perPerson'}
             onClick={() => setScope('perPerson')}
             className={['px-4 py-1.5 rounded-lg font-bold transition', scope === 'perPerson' ? 'bg-white text-china-red card-shadow' : 'text-gray-500'].join(' ')}
           >
             1人あたり
           </button>
           <button
+            role="radio"
+            aria-checked={scope === 'group'}
             onClick={() => setScope('group')}
             className={['px-4 py-1.5 rounded-lg font-bold transition', scope === 'group' ? 'bg-white text-china-red card-shadow' : 'text-gray-500'].join(' ')}
           >

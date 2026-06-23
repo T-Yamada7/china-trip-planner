@@ -26,8 +26,8 @@ export default function RoomBar({ roomId, status, inviteUrl }) {
   return (
     <div className="bg-white border-b border-gray-100">
       <div className="max-w-5xl mx-auto px-4 py-2 flex items-center gap-3 flex-wrap text-sm">
-        <span className="flex items-center gap-1.5 font-bold text-gray-600">
-          <span className={`w-2 h-2 rounded-full ${s.dot}`} />
+        <span className="flex items-center gap-1.5 font-bold text-gray-600" role="status" aria-live="polite">
+          <span className={`w-2 h-2 rounded-full ${s.dot}`} aria-hidden="true" />
           <span className={`text-xs ${s.tone}`}>{s.label}</span>
         </span>
 
@@ -37,10 +37,12 @@ export default function RoomBar({ roomId, status, inviteUrl }) {
 
         <button
           onClick={copy}
+          aria-label={copied ? '招待リンクをコピーしました' : '招待リンクをコピー'}
           className="ml-auto text-xs font-bold text-china-red border border-china-red/40 rounded-lg px-3 py-1.5 hover:bg-red-50 transition"
         >
           {copied ? '✓ コピーしました' : '🔗 招待リンクをコピー'}
         </button>
+        <span className="sr-only" role="status" aria-live="polite">{copied ? '招待リンクをクリップボードにコピーしました' : ''}</span>
 
         {status === 'local' && (
           <p className="w-full text-[11px] text-gray-400">
