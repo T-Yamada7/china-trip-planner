@@ -1,5 +1,6 @@
 import { CITIES, AREAS } from '../data/cities.js'
 import CityCard from './CityCard.jsx'
+import ChinaMap from './ChinaMap.jsx'
 
 // ステップ① 都市を知る。8都市をグリッド表示。
 export default function CityGallery({ onNext }) {
@@ -23,6 +24,9 @@ export default function CityGallery({ onNext }) {
           </span>
         ))}
       </div>
+
+      {/* 8都市の位置関係（地図） */}
+      <ChinaMap />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CITIES.map((c) => (
