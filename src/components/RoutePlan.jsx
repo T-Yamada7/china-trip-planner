@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getCity, AREAS } from '../data/cities.js'
+import ChinaMap from './ChinaMap.jsx'
 
 function ScoreBar({ label, value }) {
   return (
@@ -130,6 +131,14 @@ export default function RoutePlan({ result, onBack, onNext }) {
           </div>
         </div>
       </div>
+
+      {/* ルート地図（移動方法ごとに色分け・上海起点） */}
+      <ChinaMap
+        markers={[...shared.cities, ...hostExtended.cities].map((c) => c.id)}
+        legs={shared.legs}
+        hostLegs={hostExtended.legs}
+        numbered
+      />
 
       {/* 全員ルート */}
       <div className="bg-white rounded-2xl border border-gray-100 card-shadow p-4">
