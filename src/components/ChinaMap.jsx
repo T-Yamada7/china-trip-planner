@@ -45,13 +45,22 @@ export default function ChinaMap({
   // 凡例に出す移動方法（地図に実際に描かれたものだけ）。
   const usedModes = [...new Set([...legs, ...hostLegs].map((l) => l.mode))]
 
+  // 支援技術向けの説明文（地図は視覚情報なので内容を要約する）。
+  const cityNames = ids.map((id) => getCity(id)?.name).filter(Boolean)
+  const modeNames = usedModes.map((m) => MODE_INFO[m]?.label).filter(Boolean)
+  const description = legs.length
+    ? `中国地図。${cityNames.join('→')}を巡るルート。移動手段: ${modeNames.join('・')}${hostLegs.length ? '。破線はホスト延長区間' : ''}`
+    : `中国地図。${cityNames.length}都市の位置: ${cityNames.join('・')}`
+
   return (
     <div className={`bg-white rounded-2xl border border-gray-100 card-shadow p-3 ${className}`}>
-      <svg viewBox={`0 0 ${VIEW_BOX.w} ${VIEW_BOX.h}`} className="w-full h-auto" role="img" aria-label="中国地図">
-        {/* 省の塗り */}
-        {PROVINCE_PATHS.map((d, i) => (
-          <path key={i} d={d} fill="#F3F4F6" stroke="#D1D5DB" strokeWidth={0.8} />
-        ))}
+      <svg viewBox={`0 0 ${VIEW_BOX.w} ${VIEW_BOX.h}`} className="w-full h-auto" role="img" aria-label={description}>
+        {/* 省の塗り（装飾） */}
+        <g aria-hidden="true">
+          {PROVINCE_PATHS.map((d, i) => (
+            <path key={i} d={d} fill="#F3F4F6" stroke="#D1D5DB" strokeWidth={0.8} />
+          ))}
+        </g>
 
         {/* ルート線（マーカーの下） */}
         {legs.map((leg, i) => lineFor(leg, `leg-${i}`, false))}

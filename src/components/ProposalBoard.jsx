@@ -92,7 +92,10 @@ export default function ProposalBoard({
     onToggleVote(pid, voter.id)
   }
 
-  const removeProposal = (pid) => onRemoveProposal(pid)
+  const removeProposal = (pid, ptitle) => {
+    if (!window.confirm(`提案「${ptitle || 'この案'}」を削除しますか？`)) return
+    onRemoveProposal(pid)
+  }
 
   const sorted = [...proposals].sort((a, b) => b.votes.length - a.votes.length)
   const maxVotes = Math.max(1, ...proposals.map((p) => p.votes.length))
@@ -109,12 +112,14 @@ export default function ProposalBoard({
 
       {/* 投票者の切替 */}
       <div className="bg-white rounded-2xl border border-gray-100 card-shadow p-4 flex items-center gap-3 flex-wrap">
-        <span className="text-sm font-bold text-gray-600">🙋 いまの操作者:</span>
-        <div className="flex flex-wrap gap-1.5">
+        <span className="text-sm font-bold text-gray-600" id="voter-switch-label">🙋 いまの操作者:</span>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="voter-switch-label">
           {members.map((m) => (
             <button
               key={m.id}
               onClick={() => setActiveVoter(m.id)}
+              aria-pressed={m.id === voter?.id}
+              aria-label={`${m.name}${m.isHost ? '（ホスト）' : ''}として操作`}
               className={[
                 'text-xs font-bold px-3 py-1.5 rounded-full border transition',
                 m.id === voter?.id ? 'bg-china-red text-white border-china-red' : 'bg-white text-gray-600 border-gray-200 hover:border-china-red/50',
@@ -134,6 +139,7 @@ export default function ProposalBoard({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="プラン名（例: 弾丸ゴールデンルート）"
+            aria-label="プラン名"
             className="w-full font-bold text-china-ink border-b border-gray-200 focus:border-china-red outline-none px-1 py-1.5"
           />
           <div>
@@ -149,6 +155,7 @@ export default function ProposalBoard({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="ひとことメモ（任意）"
+            aria-label="ひとことメモ（任意）"
             rows={2}
             className="w-full text-sm text-gray-700 border border-gray-200 rounded-lg px-2 py-1.5 focus:border-china-red outline-none resize-none"
           />
@@ -189,13 +196,15 @@ export default function ProposalBoard({
                 {/* 投票ボタン */}
                 <button
                   onClick={() => toggleVote(p.id)}
+                  aria-pressed={!!voted}
+                  aria-label={`${p.title} に投票（現在 ${p.votes.length} 票）${voted ? '。取り消す' : ''}`}
                   className={[
                     'flex flex-col items-center justify-center w-14 rounded-xl py-2 border transition shrink-0',
                     voted ? 'bg-china-red text-white border-china-red' : 'bg-gray-50 text-gray-600 border-gray-200 hover:border-china-red/50',
                   ].join(' ')}
                   title={voted ? '投票を取り消す' : 'この案に投票'}
                 >
-                  <span className="text-lg leading-none">▲</span>
+                  <span className="text-lg leading-none" aria-hidden="true">▲</span>
                   <span className="text-lg font-black leading-tight">{p.votes.length}</span>
                 </button>
 
@@ -222,7 +231,7 @@ export default function ProposalBoard({
                 </div>
 
                 {p.authorId === voter?.id && (
-                  <button onClick={() => removeProposal(p.id)} className="text-gray-300 hover:text-china-red text-sm shrink-0" title="自分の提案を削除">✕</button>
+                  <button onClick={() => removeProposal(p.id, p.title)} className="text-gray-500 hover:text-china-red text-sm shrink-0" title="自分の提案を削除" aria-label={`提案「${p.title}」を削除`}>✕</button>
                 )}
               </div>
             </div>

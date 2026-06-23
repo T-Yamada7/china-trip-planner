@@ -21,7 +21,10 @@ export default function MemberSetup({ members, setMembers, onBack, onNext }) {
       { id: `m${prev.length + 1}-${prev.reduce((s, x) => s + x.id.length, 0)}`, name: `友人${prev.length}`, isHost: false, cities: ['shanghai'] },
     ])
 
-  const removeMember = (id) => setMembers((prev) => prev.filter((m) => m.id !== id))
+  const removeMember = (id, name) => {
+    if (!window.confirm(`${name || 'このメンバー'} を削除しますか？選択した都市も消えます。`)) return
+    setMembers((prev) => prev.filter((m) => m.id !== id))
+  }
 
   const { selectedIds, counts } = aggregateSelections(members)
   const canProceed = selectedIds.length > 0
@@ -44,7 +47,7 @@ export default function MemberSetup({ members, setMembers, onBack, onNext }) {
                 value={m.name}
                 onChange={(e) => update(m.id, { name: e.target.value })}
                 className="font-bold text-china-ink border-b border-dashed border-gray-300 focus:border-china-red outline-none px-1 py-0.5 min-w-0 flex-1"
-                aria-label="メンバー名"
+                aria-label={`メンバー名（${m.name || '未入力'}）`}
               />
               <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none">
                 <input
@@ -61,7 +64,7 @@ export default function MemberSetup({ members, setMembers, onBack, onNext }) {
                 <span className="text-[10px] text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full">最大7日間</span>
               )}
               {members.length > 1 && (
-                <button onClick={() => removeMember(m.id)} className="text-xs text-gray-300 hover:text-china-red ml-auto" aria-label="メンバー削除">
+                <button onClick={() => removeMember(m.id, m.name)} className="text-xs text-gray-500 hover:text-china-red ml-auto" aria-label={`${m.name || 'メンバー'} を削除`}>
                   ✕
                 </button>
               )}
@@ -76,6 +79,8 @@ export default function MemberSetup({ members, setMembers, onBack, onNext }) {
                     key={c.id}
                     onClick={() => !locked && toggleCity(m.id, c.id)}
                     disabled={locked}
+                    aria-pressed={active}
+                    aria-label={locked ? `${c.name}・合流地点のため必須` : `${c.name}${active ? '（選択中）' : ''}`}
                     className={[
                       'text-xs px-2.5 py-1.5 rounded-lg border transition',
                       active
@@ -86,7 +91,7 @@ export default function MemberSetup({ members, setMembers, onBack, onNext }) {
                     title={locked ? '上海は合流地点のため必須' : undefined}
                   >
                     {c.name}
-                    {locked && ' 📍'}
+                    {locked && <span aria-hidden="true"> 📍</span>}
                   </button>
                 )
               })}
