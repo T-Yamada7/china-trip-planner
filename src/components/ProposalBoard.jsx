@@ -54,7 +54,9 @@ export default function ProposalBoard({
   activeVoter,
   setActiveVoter,
   proposals,
-  setProposals,
+  onAddProposal,
+  onRemoveProposal,
+  onToggleVote,
   seedCities,
   onBack,
   onNext,
@@ -75,10 +77,10 @@ export default function ProposalBoard({
       author: voter?.name || '匿名',
       authorId: voter?.id || '',
       cities: useCities,
-      note: seed ? '提案③のアルゴリズム結果をベースにした案です。' : note.trim(),
+      note: seed ? '提案④のアルゴリズム結果をベースにした案です。' : note.trim(),
       votes: voter ? [voter.id] : [],
     }
-    setProposals((prev) => [p, ...prev])
+    onAddProposal(p)
     setTitle('')
     setNote('')
     setCities([])
@@ -87,16 +89,10 @@ export default function ProposalBoard({
 
   const toggleVote = (pid) => {
     if (!voter) return
-    setProposals((prev) =>
-      prev.map((p) => {
-        if (p.id !== pid) return p
-        const has = p.votes.includes(voter.id)
-        return { ...p, votes: has ? p.votes.filter((v) => v !== voter.id) : [...p.votes, voter.id] }
-      }),
-    )
+    onToggleVote(pid, voter.id)
   }
 
-  const removeProposal = (pid) => setProposals((prev) => prev.filter((p) => p.id !== pid))
+  const removeProposal = (pid) => onRemoveProposal(pid)
 
   const sorted = [...proposals].sort((a, b) => b.votes.length - a.votes.length)
   const maxVotes = Math.max(1, ...proposals.map((p) => p.votes.length))
